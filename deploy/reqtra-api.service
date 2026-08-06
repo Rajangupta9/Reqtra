@@ -1,0 +1,52 @@
+[Unit]
+Description=Reqtra API (Go backend)
+Documentation=https://reqtra.skolio.online
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=reqtra
+Group=reqtra
+
+WorkingDirectory=/opt/reqtra/backend
+ExecStart=/opt/reqtra/backend/reqtra-api
+
+# main.go calls godotenv.Load() which reads ./.env from WorkingDirectory.
+# EnvironmentFile is the authoritative source; keep secrets here (root-owned, 0640).
+EnvironmentFile=/etc/reqtra/api.env
+
+Restart=always
+RestartSec=5
+# Give up only after repeated fast failures, then keep retrying slowly.
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=reqtra-api
+
+# --- Hardening ---
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+CapabilityBoundingSet=
+# Backend binds 127.0.0.1:5000 (nginx proxies to it) so no privileged port is needed.
+
+[Install]
+WantedBy=multi-user.target

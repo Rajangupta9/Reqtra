@@ -46,3 +46,6 @@ Frontend-context-Version/yarn-debug.log*
 Frontend-context-Version/yarn-error.log*
 Frontend-context-Version/pnpm-debug.log*
 Frontend-context-Version/lerna-debug.log*
+
+# local deploy build artifacts
+deploy/.build/

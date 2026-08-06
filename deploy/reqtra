@@ -1,0 +1,148 @@
+# Reqtra — both vhosts in one file.
+# Install to /etc/nginx/sites-available/reqtra
+# then:     ln -s ../sites-available/reqtra /etc/nginx/sites-enabled/reqtra
+#
+#   reqtra.skolio.online       -> static SPA from /var/www/reqtra
+#   api.reqtra.skolio.online   -> reverse proxy to 127.0.0.1:5000
+
+upstream reqtra_api {
+    server 127.0.0.1:5000;
+    keepalive 32;
+}
+
+# ---------------------------------------------------------------------------
+# HTTP -> HTTPS for both hosts. Certbot's webroot challenge is served plain.
+# ---------------------------------------------------------------------------
+server {
+    listen 80;
+    listen [::]:80;
+    server_name reqtra.skolio.online api.reqtra.skolio.online;
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+# ---------------------------------------------------------------------------
+# Frontend — Vite/React SPA
+# ---------------------------------------------------------------------------
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name reqtra.skolio.online;
+
+    ssl_certificate     /etc/letsencrypt/live/reqtra.skolio.online/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/reqtra.skolio.online/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+
+    root /var/www/reqtra;
+    index index.html;
+
+    access_log /var/log/nginx/reqtra.access.log;
+    error_log  /var/log/nginx/reqtra.error.log;
+
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+
+    gzip on;
+    gzip_vary on;
+    gzip_min_length 1024;
+    gzip_types text/plain text/css application/javascript application/json
+               image/svg+xml application/wasm font/woff2;
+
+    client_max_body_size 25m;
+
+    # Vite emits content-hashed filenames under /assets — safe to cache forever.
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        access_log off;
+        try_files $uri =404;
+    }
+
+    location ~* \.(?:png|jpg|jpeg|gif|ico|svg|webp|woff2?|ttf|eot)$ {
+        expires 30d;
+        add_header Cache-Control "public";
+        access_log off;
+        try_files $uri =404;
+    }
+
+    # index.html must never be cached, or users get pinned to a stale bundle
+    # that references deleted /assets files after a deploy.
+    location = /index.html {
+        add_header Cache-Control "no-cache, no-store, must-revalidate" always;
+        expires -1;
+    }
+
+    # SPA fallback: react-router owns client-side paths.
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
+
+# ---------------------------------------------------------------------------
+# Backend — Go API
+# ---------------------------------------------------------------------------
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name api.reqtra.skolio.online;
+
+    ssl_certificate     /etc/letsencrypt/live/api.reqtra.skolio.online/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/api.reqtra.skolio.online/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+
+    access_log /var/log/nginx/reqtra-api.access.log;
+    error_log  /var/log/nginx/reqtra-api.error.log;
+
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+
+    # Reqtra proxies user-authored API requests, including file uploads
+    # and Postman collection imports, which can be large.
+    client_max_body_size 50m;
+    client_body_timeout 120s;
+
+    location / {
+        proxy_pass http://reqtra_api;
+        proxy_http_version 1.1;
+
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host  $host;
+        proxy_set_header Connection        "";
+
+        # The Go CORS middleware echoes Origin and sets Allow-Credentials.
+        # nginx must not add its own CORS headers or browsers will reject
+        # the response for having duplicate Access-Control-Allow-Origin.
+
+        proxy_connect_timeout 10s;
+        proxy_send_timeout    300s;
+        proxy_read_timeout    300s;
+
+        # Stream responses straight through rather than buffering to disk.
+        proxy_buffering off;
+        proxy_request_buffering off;
+    }
+
+    # Health endpoint from routes/health.go — no access logging noise.
+    location /check {
+        proxy_pass http://reqtra_api;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header Connection "";
+        access_log off;
+    }
+}
