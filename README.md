@@ -22,25 +22,27 @@ Reqtra is a modern, developer-first API collaboration and testing platform. Desi
 
 ### Request Builder & History
 Manage parameters, headers, and view structured JSON responses alongside your request history.
+
 ![Reqtra Dashboard and History](assets/dashboard-history.png)
 
 ### Collections Management
 Organize requests in folder structures and import collections for rapid testing.
+
 ![Reqtra Collections View](assets/collections-view.png)
 
 ---
 
 ## 🛠️ Technology Stack
 
-Reqtra is structured as a monorepo containing a high-performance Go backend and a modern React frontend:
+Reqtra is structured as a monorepo containing a Go backend and a React frontend:
 
-### Backend ([Go](file:///d:/project/Reqtra/Backend))
+### Backend ([Go](Backend/))
 - **Language**: Go (Golang)
 - **Router**: Gorilla Mux
 - **Database**: MongoDB (via `mongo-go-driver`)
 - **Authentication**: JWT-based session security with OAuth handlers.
 
-### Frontend ([React + Vite](file:///d:/project/Reqtra/Frontend))
+### Frontend ([React + Vite](Frontend/))
 - **Framework**: React 19 with Vite (fast build & HMR)
 - **Styling**: Material-UI (MUI) & Custom Theme styling
 - **Animations**: Framer Motion
@@ -100,6 +102,6 @@ Reqtra is structured as a monorepo containing a high-performance Go backend and 
 
 ## 📂 Project Directory Structure
 
-- [Backend/](file:///d:/project/Reqtra/Backend): Holds Go backend handlers, services, and models.
-- [Frontend/](file:///d:/project/Reqtra/Frontend): React 19 source code, stylesheets, and assets.
-- [assets/](file:///d:/project/Reqtra/assets): Screenshots and visual assets used in documentation.
+- [Backend/](Backend/): Holds Go backend handlers, services, and models.
+- [Frontend/](Frontend/): React 19 source code, stylesheets, and assets.
+- [assets/](assets/): Screenshots and visual assets used in documentation.
