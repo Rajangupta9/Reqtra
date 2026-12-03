@@ -128,7 +128,7 @@ const Navbar = () => {
                 </Button>
               ))}
               <IconButton
-                onClick={() => window.open('https://github.com', '_blank')}
+                onClick={() => window.open('https://github.com/Rajangupta9/Reqtra', '_blank', 'noopener,noreferrer')}
                 size="small"
                 sx={{
                   color: isDark ? alpha('#FFFFFF', 0.5) : alpha('#0F172A', 0.5),

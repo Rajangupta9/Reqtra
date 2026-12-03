@@ -6,6 +6,7 @@ import GitHubIcon from '@mui/icons-material/GitHub';
 import StarIcon from '@mui/icons-material/Star';
 import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
 import GradientButton from '../ui/GradientButton';
+import { useNavigate } from 'react-router-dom';
 
 const fadeUp = {
   hidden: { opacity: 0, y: 30 },
@@ -218,6 +219,7 @@ const FloatingCard = ({ label, value, delay, x, y }) => {
 
 const Hero = () => {
   const theme = useTheme();
+  const navigate = useNavigate();
   const isDark = theme.palette.mode === 'dark';
 
   return (
@@ -312,7 +314,7 @@ const Hero = () => {
                   color: isDark ? '#FFFFFF' : '#0F172A',
                 }}
               >
-                The Modern API{' '}
+                Build and ship APIs{' '}
                 <Box
                   component="span"
                   sx={{
@@ -329,9 +331,8 @@ const Hero = () => {
                     },
                   }}
                 >
-                  Platform
-                </Box>{' '}
-                Built for Developers
+                  without the busywork
+                </Box>
               </Typography>
             </motion.div>
 
@@ -346,21 +347,23 @@ const Hero = () => {
                   fontWeight: 400,
                 }}
               >
-                Build, test, document, automate, and collaborate on APIs from one lightning-fast workspace.
+                A focused workspace for designing requests, managing environments, organizing collections, and understanding every response. Spend less time switching tools and more time building.
               </Typography>
             </motion.div>
 
             <motion.div custom={3} initial="hidden" animate="visible" variants={fadeUp}>
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
-                <GradientButton>Start Free</GradientButton>
+                <GradientButton onClick={() => navigate('/signup')}>Start free</GradientButton>
                 <GradientButton
                   variant="outlined"
+                  onClick={() => document.querySelector('#dashboard')?.scrollIntoView({ behavior: 'smooth' })}
                   startIcon={<PlayArrowRoundedIcon />}
                 >
                   View Demo
                 </GradientButton>
                 <GradientButton
                   variant="outlined"
+                  onClick={() => window.open('https://github.com/Rajangupta9/Reqtra', '_blank', 'noopener,noreferrer')}
                   startIcon={<GitHubIcon />}
                   sx={{
                     borderColor: isDark ? alpha('#FFFFFF', 0.15) : alpha('#0F172A', 0.15),
@@ -371,7 +374,7 @@ const Hero = () => {
                     },
                   }}
                 >
-                  Star on GitHub
+                  View on GitHub
                 </GradientButton>
               </Stack>
             </motion.div>
