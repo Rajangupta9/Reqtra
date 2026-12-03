@@ -219,6 +219,7 @@ const FloatingCard = ({ label, value, delay, x, y }) => {
 
 const Hero = () => {
   const theme = useTheme();
+  const navigate = useNavigate();
   const isDark = theme.palette.mode === 'dark';
 
   return (
@@ -330,9 +331,8 @@ const Hero = () => {
                     },
                   }}
                 >
-                  Platform
-                </Box>{' '}
-                Built for Developers
+                  without the busywork
+                </Box>
               </Typography>
             </motion.div>
 
@@ -356,12 +356,14 @@ const Hero = () => {
                 <GradientButton onClick={() => navigate('/signup')}>Start free</GradientButton>
                 <GradientButton
                   variant="outlined"
+                  onClick={() => document.querySelector('#dashboard')?.scrollIntoView({ behavior: 'smooth' })}
                   startIcon={<PlayArrowRoundedIcon />}
                 >
                   View Demo
                 </GradientButton>
                 <GradientButton
                   variant="outlined"
+                  onClick={() => window.open('https://github.com/Rajangupta9/Reqtra', '_blank', 'noopener,noreferrer')}
                   startIcon={<GitHubIcon />}
                   sx={{
                     borderColor: isDark ? alpha('#FFFFFF', 0.15) : alpha('#0F172A', 0.15),
