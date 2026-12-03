@@ -6,6 +6,7 @@ import GitHubIcon from '@mui/icons-material/GitHub';
 import StarIcon from '@mui/icons-material/Star';
 import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
 import GradientButton from '../ui/GradientButton';
+import { useNavigate } from 'react-router-dom';
 
 const fadeUp = {
   hidden: { opacity: 0, y: 30 },
@@ -312,7 +313,7 @@ const Hero = () => {
                   color: isDark ? '#FFFFFF' : '#0F172A',
                 }}
               >
-                The Modern API{' '}
+                Build and ship APIs{' '}
                 <Box
                   component="span"
                   sx={{
@@ -346,13 +347,13 @@ const Hero = () => {
                   fontWeight: 400,
                 }}
               >
-                Build, test, document, automate, and collaborate on APIs from one lightning-fast workspace.
+                A focused workspace for designing requests, managing environments, organizing collections, and understanding every response. Spend less time switching tools and more time building.
               </Typography>
             </motion.div>
 
             <motion.div custom={3} initial="hidden" animate="visible" variants={fadeUp}>
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
-                <GradientButton>Start Free</GradientButton>
+                <GradientButton onClick={() => navigate('/signup')}>Start free</GradientButton>
                 <GradientButton
                   variant="outlined"
                   startIcon={<PlayArrowRoundedIcon />}
@@ -371,7 +372,7 @@ const Hero = () => {
                     },
                   }}
                 >
-                  Star on GitHub
+                  View on GitHub
                 </GradientButton>
               </Stack>
             </motion.div>
